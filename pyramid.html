@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number pyramid: three models</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm teaching tool for future primary teachers; exact, quiet, hands-on.
+   IDEA: one pyramid, three physical models side by side, driven by one shared b.
+   PICTURE: rods with rings, a tree of hanging scales, cups on a pan balance, then one record.
+   COLOUR and TYPE: white grid paper; given yellow, a blue, b teal, orange end caps, coral when off; Lexend.
+   LAYOUT: title, sticky b control, three model cards, shared table + graph; stacks below 760px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141a18);--grid:light-dark(#e9f0f2,#1d2624);--ink:light-dark(#1b2a24,#e8efec);
+--mute:light-dark(#5b6b64,#9fb1a9);--line:light-dark(#c9d3cf,#3a4743);--a:light-dark(#2f63d6,#7aa2ff);--abg:light-dark(#e3ecff,#1f2c4d);
+--b:light-dark(#1a9a7a,#46c7a3);--bbg:light-dark(#dff3ec,#1c3a32);--given:light-dark(#f6cf4a,#c9a227);--gbg:light-dark(#fff3c4,#4a3e10);
+--mid:light-dark(#eef2f0,#26302d);--body:light-dark(#2a3a34,#3b4d46);--screen:light-dark(#e9fff4,#0f2a22);--cup:light-dark(#eef3f6,#2a3633);
+--bad:light-dark(#e8603c,#ff8a66);--card:light-dark(#ffffffee,#18201dee);--bar:light-dark(#ffffffe6,#141a18e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+main{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;margin:0 0 4px}
+.lead{margin:0 0 14px;max-width:72ch}
+.nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 16px;font-size:15px}
+.nav a{color:var(--b);font-weight:600}
+.bar{position:sticky;top:0;z-index:5;background:var(--bar);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin-bottom:20px}
+.bar .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
+.big{font-size:clamp(24px,3.5vw,30px);font-weight:700;color:var(--b);font-variant-numeric:tabular-nums}
+.row{color:var(--mute);font-size:16px;font-variant-numeric:tabular-nums}.row b{color:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.ctl label{font-weight:600}
+input[type=range]{flex:1 1 200px;height:44px;accent-color:var(--b)}
+#ra{accent-color:var(--a)}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,28px);margin-bottom:22px}
+.card .what{margin:0 0 6px;color:var(--mute);max-width:75ch}
+svg{display:block;width:100%;height:auto}
+svg.drag{touch-action:none}
+.mv{transition:transform .5s ease}
+svg .sl{transition:x .35s ease,width .35s ease,cx .35s ease,x1 .35s ease,x2 .35s ease}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.st{margin:2px 0 0;min-height:1.6em;color:var(--mute)}.st.ok{color:var(--b);font-weight:600}.st.no{color:var(--bad)}
+.eq{font-size:clamp(18px,2.6vw,22px);font-weight:700;font-variant-numeric:tabular-nums;margin:0}
+.eq .a{color:var(--a)}.eq .b{color:var(--b)}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.two .fig.sm{max-width:620px;height:280px}
+.rec{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:24px;align-items:start}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:3px 8px;border-bottom:1px solid var(--line);text-align:right}
+th{font-weight:600;color:var(--mute)}
+tr.on td{background:var(--bbg);color:var(--b);font-weight:700}
+tr.off td{color:var(--bad)}
+.fig{position:relative;height:440px}.fig.sm{height:300px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{font-size:14px;color:var(--mute);margin:8px 0 0}
+main{max-width:1400px}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:start}
+.left .bar{margin-bottom:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tabs button{font-size:14px;min-height:40px}
+.tabs button[aria-selected=true]{background:var(--b);border-color:var(--b);color:#fff}
+.side{position:sticky;top:16px;margin-bottom:0}
+.side .fig{height:300px}
+.tbl{max-height:calc(100vh - 470px);min-height:200px;overflow-y:auto;margin-top:12px;border-top:1px solid var(--line)}
+.tbl th{position:sticky;top:0;background:var(--card)}
+.panel .fig.sm{height:260px;max-width:620px;margin-top:10px}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:static}.tbl{max-height:none}}
+footer{color:var(--mute);font-size:13px;margin-top:8px}
+@media(max-width:760px){.two,.rec{grid-template-columns:minmax(0,1fr)}.fig{height:330px}html{scroll-padding-top:150px}}
+@media(prefers-reduced-motion:reduce){.mv,svg .sl{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<p style="margin:0 0 12px;font-size:15px"><a href="research.html#brainstorm" style="color:var(--b);font-weight:600">&larr; Back to Research</a></p>
+<h1>One number pyramid, three models</h1>
+<p class="lead">A three-row number pyramid: each brick is the sum of the two bricks below it. The top is 47 and the bottom-right brick is 12. The middle bottom brick, b, feeds both bricks above it, so it appears twice in every model. Choose a model on the left; the record on the right shows the same numbers for all three.</p>
+<div class="layout">
+<div class="left">
+<div class="bar">
+<div class="top"><span class="big" id="bval"></span><span class="row" id="brow"></span></div>
+<div class="ctl"><label for="rb">b</label><input id="rb" type="range" min="1" max="17" step="1" value="9"><button id="play">Play</button></div>
+<div class="tabs" role="tablist" aria-label="Models">
+<button role="tab" id="tab-rods" aria-controls="p-rods" data-v="rods">1. Rods and rings</button>
+<button role="tab" id="tab-scales" aria-controls="p-scales" data-v="scales">2. Hanging scales</button>
+<button role="tab" id="tab-cups" aria-controls="p-cups" data-v="cups">3. Cups on a balance</button>
+</div>
+</div>
+
+<section class="card panel" id="p-rods" role="tabpanel" aria-labelledby="tab-rods">
+<h2>1. Rods and rings</h2>
+<p class="what">Each row is a rod of the same length, 47. Rings slide; the peg where the 12 begins never moves. Drag a ring to change b.</p>
+<svg id="rodS" class="drag" viewBox="0 0 900 390" role="img" aria-label="Three rods showing the pyramid rows as lengths"></svg>
+<div class="legend"><span><i style="background:var(--given)"></i>given</span><span><i style="background:var(--a)"></i>a</span><span><i style="background:var(--b)"></i>b</span><span><i style="background:var(--mid);outline:1px solid var(--line)"></i>middle-row brick</span><span>peg = never moves · ring = slides</span></div>
+</section>
+
+<section class="card panel" id="p-scales" role="tabpanel" aria-labelledby="tab-scales" hidden>
+<h2>2. Hanging scales</h2>
+<p class="what">Every brick above the bottom is a spring scale weighing what hangs below it. The two b bags are twins and must stay equal. The top scale always reads 47.</p>
+<svg id="scS" viewBox="0 0 900 600" role="img" aria-label="Tree of three spring scales holding four bags"></svg>
+<div class="ctl"><button id="hide" aria-pressed="false">Hide middle readings</button></div>
+</section>
+
+<section class="card panel" id="p-cups" role="tabpanel" aria-labelledby="tab-cups" hidden>
+<h2>3. Cups on a balance</h2>
+<p class="what">Each middle brick is a cup holding its two bottom weights; both cups go on the left pan against 47. With "Keep it level" on, a follows b. Turn it off to set a yourself and see the beam tip.</p>
+<p class="eq" id="eq"></p><p class="st" id="st"></p>
+<svg id="cupS" viewBox="0 0 900 400" role="img" aria-label="Pan balance with two cups on the left and 47 on the right"></svg>
+<div class="ctl"><button id="lock" aria-pressed="true">Keep it level</button><label for="ra">a</label><input id="ra" type="range" min="0" max="35" value="17"><span id="oa" style="font-weight:700;min-width:2.5ch"></span></div>
+<div class="fig sm"><svg id="pg" role="img" aria-label="Pairs of a and b that keep the beam level"></svg></div>
+<p class="cap">Level pairs lie on the line a = 35 − 2b. Off the line, the beam tips.</p>
+</section>
+</div>
+
+<aside class="side card" id="record" aria-label="Record of the change">
+<h2>Record</h2>
+<p class="what">The same numbers in every model.</p>
+<div class="fig"><svg id="g" role="img" aria-label="Graph of each brick against b"></svg></div>
+<p class="cap">Top flat at 47; b + 12 rises by 1; a + b falls by 1; a falls by 2, because b counts twice.</p>
+<div class="tbl"><table id="t"></table></div>
+<p class="cap">Coral rows: a brick is no longer positive, so b stops at 1 and 17.</p>
+</aside>
+</div>
+<footer>Interactive prototype by Ratih Ayu Apsari, prepared for a master&rsquo;s tutorial on variables for future primary school teachers. <a href="research.html#brainstorm" style="color:var(--b)">Back to Research</a></footer>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+const TOP=47, C=12, K=TOP-C;               /* a + 2b = 35 */
+const st={b:9,lock:true,aFree:17,hidden:false};
+const aOf=b=>K-2*b;
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const mk=(svg,tag,at,parent)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);(parent||svg).appendChild(e);return e;};
+
+/* ---------- 1. rods ---------- */
+const R=$('rodS'), X0=130, X1=860, U=(X1-X0)/TOP, xs=v=>X0+v*U, Y={t:60,m:180,b:300};
+function rod(y,label){
+  mk(R,'text',{x:20,y:y+5,'font-size':16,fill:'var(--mute)'}).textContent=label;
+  mk(R,'line',{x1:X0,y1:y,x2:X1,y2:y,stroke:'var(--line)','stroke-width':7});
+  for(let i=0;i<=TOP;i++)mk(R,'rect',{x:xs(i)-2,y:y-2,width:4,height:4,fill:'var(--mute)',opacity:i%5?.35:.8});
+  [X0-12,X1+12].forEach(c=>mk(R,'rect',{x:c-12,y:y-19,width:24,height:38,rx:4,fill:'#f5a524',stroke:'#b9770e'}));
+}
+rod(Y.t,'Top');rod(Y.m,'Middle');rod(Y.b,'Bottom');
+const bar=(y,fill)=>mk(R,'rect',{x:X0,y:y+18,width:0,height:18,fill,class:'sl'});
+const lab=(y,fill)=>mk(R,'text',{x:X0,y:y+58,'text-anchor':'middle','font-size':16,'font-weight':600,fill,class:'sl'});
+const rTop=[bar(Y.t,'var(--given)'),lab(Y.t,'var(--ink)')];
+const rM=[[bar(Y.m,'var(--mid)'),lab(Y.m,'var(--ink)')],[bar(Y.m,'var(--mid)'),lab(Y.m,'var(--ink)')]];
+rM.forEach(([r])=>r.setAttribute('stroke','var(--line)'));
+const rB=[['var(--a)','var(--a)'],['var(--b)','var(--b)'],['var(--b)','var(--b)'],['var(--given)','var(--ink)']].map(([f,t])=>[bar(Y.b,f),lab(Y.b,t)]);
+const px=xs(K);
+mk(R,'rect',{x:px-6,y:Y.b-24,width:12,height:48,rx:3,fill:'var(--given)',stroke:'#9a7a0c'});
+const ring=y=>mk(R,'circle',{cy:y,r:14,fill:'none',stroke:'#14574a','stroke-width':4.5,class:'sl'});
+const rings=[ring(Y.m),ring(Y.b),ring(Y.b)];
+const hits=rings.map(r=>mk(R,'circle',{cy:r.getAttribute('cy'),r:26,fill:'transparent',style:'cursor:grab',class:'sl'}));
+const seg=([r,t],from,len)=>{r.setAttribute('x',xs(from)+1);r.setAttribute('width',Math.max(0,len*U-2));t.setAttribute('x',xs(from+len/2));t.textContent=len>0?len:'';};
+function drawRods(){
+  const b=st.b,a=aOf(b);
+  seg(rTop,0,TOP);seg(rM[0],0,a+b);seg(rM[1],a+b,b+C);
+  seg(rB[0],0,a);seg(rB[1],a,b);seg(rB[2],a+b,b);seg(rB[3],a+2*b,C);
+  const xr=[xs(a+b),xs(a),xs(a+b)];rings.forEach((r,i)=>r.setAttribute('cx',xr[i]));hits.forEach((h,i)=>h.setAttribute('cx',xr[i]));
+}
+let drag=-1;
+hits.forEach((h,i)=>h.addEventListener('pointerdown',e=>{drag=i;R.setPointerCapture(e.pointerId);stop();}));
+R.addEventListener('pointermove',e=>{if(drag<0)return;const r=R.getBoundingClientRect(),v=((e.clientX-r.left)*900/r.width-X0)/U;
+  let b=drag===1?(K-v)/2:(K-v);b=Math.round(Math.max(1,Math.min(17,b)));if(b!==st.b)setB(b);});
+R.addEventListener('pointerup',()=>{drag=-1;});
+
+/* ---------- 2. hanging scales ---------- */
+const SC=$('scS');
+function spring(x,y1,y2){const n=10,h=(y2-y1)/n;let d=`M${x} ${y1}`;for(let i=0;i<n;i++)d+=` L${x+(i%2?-9:9)} ${y1+h*(i+.5)}`;d+=` L${x} ${y2}`;
+  return `<path d="${d}" fill="none" stroke="var(--mute)" stroke-width="2.5" stroke-linejoin="round"/>`;}
+function scaleBox(x,y,v,label,show){return `<rect x="${x-46}" y="${y}" width="92" height="56" rx="10" fill="var(--body)"/><rect x="${x-36}" y="${y+9}" width="72" height="30" rx="5" fill="var(--screen)"/>
+  <text x="${x}" y="${y+31}" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">${show?v:'?'}</text><text x="${x}" y="${y+51}" text-anchor="middle" font-size="10" fill="#cfe0d9">${label}</text>
+  <line x1="${x}" y1="${y+56}" x2="${x}" y2="${y+70}" stroke="var(--ink)" stroke-width="3"/><path d="M${x} ${y+70} q0 10 -8 10" fill="none" stroke="var(--ink)" stroke-width="3"/>`;}
+const bagR=w=>24+Math.sqrt(Math.max(w,0))*4.4;
+function bag(x,y,w,name,kind){const r=bagR(w),f={a:'var(--abg)',b:'var(--bbg)',g:'var(--gbg)'}[kind],s={a:'var(--a)',b:'var(--b)',g:'#9a7a0c'}[kind];
+  return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+26}" stroke="var(--mute)" stroke-width="2"/><path d="M${x-8} ${y+26} h16 l${r*.55} ${r*.5} a${r} ${r*.95} 0 1 1 ${-r*1.1-16} 0 z" fill="${f}" stroke="${s}" stroke-width="2.5"/>
+  <text x="${x}" y="${y+28+r*1.05}" text-anchor="middle" font-size="16" font-weight="700" fill="${s}">${name}</text><text x="${x}" y="${y+48+r*1.05}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${w}</text>`;}
+function drawScales(){
+  const b=st.b,a=aOf(b),mL=a+b,mR=b+C,len=w=>34+w*2.1;
+  let o=`<line x1="330" y1="14" x2="570" y2="14" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>`;
+  const tE=18+len(TOP)*.75;o+=spring(450,18,tE)+scaleBox(450,tE,TOP,'top scale',true);
+  const barY=tE+84;o+=`<line x1="450" y1="${tE+80}" x2="450" y2="${barY}" stroke="var(--ink)" stroke-width="3"/><rect x="180" y="${barY}" width="540" height="8" rx="4" fill="var(--ink)"/>`;
+  const ends=[];
+  [[230,mL,'middle left',[[150,a,'a','a'],[310,b,'b','b']]],[670,mR,'middle right',[[590,b,'b','b'],[750,C,'given','g']]]].forEach(([x,w,l,bags])=>{
+    const s1=barY+8,s2=s1+len(w);o+=spring(x,s1,s2)+scaleBox(x,s2,w,l,!st.hidden);const by=s2+84;
+    o+=`<line x1="${x}" y1="${s2+80}" x2="${x}" y2="${by}" stroke="var(--ink)" stroke-width="3"/><rect x="${x-90}" y="${by}" width="180" height="7" rx="3" fill="var(--ink)"/>`;
+    bags.forEach(([bx,bw,n,k])=>{o+=bag(bx,by+7,bw,n,k);});ends.push(by+7+26+bagR(b)*1.9+30);});
+  const m=Math.max(...ends);
+  o+=`<path d="M310 ${ends[0]} C 400 ${m+60}, 500 ${m+60}, 590 ${ends[1]}" fill="none" stroke="var(--b)" stroke-width="2" stroke-dasharray="5 6"/><text x="450" y="${m+66}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--b)">twins: always equal</text>`;
+  SC.innerHTML=o;$('hide').setAttribute('aria-pressed',st.hidden);
+}
+
+/* ---------- 3. cups ---------- */
+const CU=$('cupS'), PX=450, PY=100, ARM=260;
+mk(CU,'path',{d:`M${PX} ${PY} L${PX-60} 380 H${PX+60} Z`,fill:'var(--line)'});
+mk(CU,'rect',{x:PX-110,y:376,width:220,height:12,rx:4,fill:'var(--line)'});
+const beam=mk(CU,'g',{class:'mv',style:`transform-origin:${PX}px ${PY}px`});
+mk(CU,'rect',{x:PX-ARM-8,y:PY-6,width:2*ARM+16,height:12,rx:6,fill:'var(--ink)'},beam);
+const needle=mk(CU,'line',{x1:PX,y1:PY,x2:PX,y2:PY+70,stroke:'var(--bad)','stroke-width':3},beam);
+mk(CU,'circle',{cx:PX,cy:PY,r:10,fill:'var(--ink)'});
+function pan(w){const g=mk(CU,'g',{class:'mv'});
+  mk(CU,'line',{x1:-w,y1:150,x2:0,y2:0,stroke:'var(--mute)','stroke-width':2},g);mk(CU,'line',{x1:w,y1:150,x2:0,y2:0,stroke:'var(--mute)','stroke-width':2},g);
+  mk(CU,'path',{d:`M${-w-20} 150 H${w+20} L${w+2} 168 H${-w-2} Z`,fill:'var(--line)'},g);return {g,items:mk(CU,'g',{},g)};}
+const PL=pan(150), PR=pan(110);
+const blk=(p,x,y,w,h,label,kind)=>{const f={a:'var(--abg)',b:'var(--bbg)',g:'var(--given)'}[kind],s={a:'var(--a)',b:'var(--b)',g:'#9a7a0c'}[kind];
+  mk(CU,'rect',{x,y,width:w,height:h,rx:5,fill:f,stroke:s,'stroke-width':2},p);
+  mk(CU,'text',{x:x+w/2,y:y+h/2+6,'text-anchor':'middle','font-size':16,'font-weight':700,fill:kind==='g'?'var(--ink)':s},p).textContent=label;};
+function cup(p,cx,items,total){const k=2.2,hs=items.map(([v])=>Math.max(22,v*k)),top=Math.min(148-hs.reduce((s,h)=>s+h,0)-14,60);
+  mk(CU,'path',{d:`M${cx-54} ${top} L${cx-46} 150 H${cx+46} L${cx+54} ${top}`,fill:'var(--cup)',stroke:'var(--mute)','stroke-width':2.5},p);
+  let y=148;items.forEach(([v,l,kd],i)=>{y-=hs[i];blk(p,cx-38,y,76,hs[i],l,kd);});
+  mk(CU,'text',{x:cx,y:top-10,'text-anchor':'middle','font-size':17,'font-weight':700,fill:'var(--ink)'},p).textContent=`cup ${total}`;}
+function cupA(){return st.lock?aOf(st.b):st.aFree;}
+function drawCups(){
+  const b=st.b,a=cupA(),left=a+2*b+C,diff=left-TOP;
+  $('ra').value=a;$('oa').textContent=a;$('lock').setAttribute('aria-pressed',st.lock);
+  PL.items.innerHTML='';PR.items.innerHTML='';
+  cup(PL.items,-75,[[a,`a ${a}`,'a'],[b,`b ${b}`,'b']],a+b);cup(PL.items,75,[[b,`b ${b}`,'b'],[C,'12','g']],b+C);
+  const h=TOP*2.2*.6;blk(PR.items,-40,148-h,80,h,'47','g');
+  const ang=-Math.max(-10,Math.min(10,diff*.6)),r=ang*Math.PI/180;
+  beam.style.transform=`rotate(${ang}deg)`;
+  PL.g.style.transform=`translate(${PX-ARM*Math.cos(r)}px,${PY-ARM*Math.sin(r)}px)`;PR.g.style.transform=`translate(${PX+ARM*Math.cos(r)}px,${PY+ARM*Math.sin(r)}px)`;
+  needle.setAttribute('stroke',diff===0?'var(--b)':'var(--bad)');
+  $('eq').innerHTML=`(<span class="a">${a}</span> + <span class="b">${b}</span>) + (<span class="b">${b}</span> + 12) = ${left} ${diff===0?'=':'≠'} 47`;
+  const s=$('st');if(diff===0){s.className='st ok';s.textContent=`Level: the cups weigh ${a+b} and ${b+C}.`;}
+  else{s.className='st no';s.textContent=diff>0?`Left is ${diff} too heavy. Make a or b lighter.`:`Left is ${-diff} too light. Make a or b heavier.`;}
+  pairGraph(a,b);
+}
+function pairGraph(a,b){const G=$('pg'),W=G.clientWidth||400,H=G.clientHeight||300,Lm=32,Rm=14,Tp=16,B=30,c=css;
+  const sx=x=>Lm+(W-Lm-Rm)*x/20,sy=y=>H-B-(H-B-Tp)*y/36;
+  let o=`<path d="M${sx(0)} ${sy(36)} L${sx(0)} ${sy(35)} L${sx(17.5)} ${sy(0)} L${sx(20)} ${sy(0)} L${sx(20)} ${sy(36)} Z" fill="${c('--bad')}" opacity=".07"/>`;
+  for(let y=0;y<=35;y+=10)o+=`<line x1="${Lm}" x2="${W-Rm}" y1="${sy(y)}" y2="${sy(y)}" stroke="${c('--line')}" opacity=".6"/><text x="${Lm-6}" y="${sy(y)+4}" text-anchor="end" font-size="11" fill="${c('--mute')}">${y}</text>`;
+  for(let x=0;x<=20;x+=5)o+=`<text x="${sx(x)}" y="${H-B+15}" text-anchor="middle" font-size="11" fill="${c('--mute')}">${x}</text>`;
+  o+=`<text x="${W-Rm}" y="${H-3}" text-anchor="end" font-size="12" fill="${c('--mute')}">b</text><text x="${Lm}" y="11" font-size="12" fill="${c('--mute')}">a</text>`;
+  o+=`<line x1="${sx(0)}" y1="${sy(35)}" x2="${sx(17.5)}" y2="${sy(0)}" stroke="${c('--b')}" stroke-width="2.5"/>`;
+  for(let k=1;k<=17;k++)o+=`<circle cx="${sx(k)}" cy="${sy(aOf(k))}" r="3" fill="${c('--b')}"/>`;
+  const on=a===aOf(b);o+=`<circle cx="${sx(b)}" cy="${sy(a)}" r="8" fill="${on?c('--b'):c('--bg')}" stroke="${on?c('--b'):c('--bad')}" stroke-width="3"/>`;
+  G.innerHTML=o;}
+
+/* ---------- record ---------- */
+const data=Array.from({length:19},(_,b)=>[b,aOf(b),K-b,b+C,TOP]);
+function drawTable(){const b=st.b;
+  $('t').innerHTML='<thead><tr><th>b</th><th>a</th><th>a + b</th><th>b + 12</th><th>top</th></tr></thead><tbody>'+
+  data.map(r=>`<tr class="${r[0]===b?'on':''} ${r[1]<1||r[0]<1?'off':''}">${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')+'</tbody>';}
+function drawGraph(){const G=$('g'),b=st.b,W=G.clientWidth||500,H=G.clientHeight||400,nar=W<420,L=36,Rr=nar?44:70,Tp=14,B=34,c=css;
+  const sx=x=>L+(W-L-Rr)*x/18,sy=y=>H-B-(H-B-Tp)*(y+2)/52;let o='';
+  for(let y=0;y<=50;y+=10)o+=`<line x1="${L}" x2="${W-Rr}" y1="${sy(y)}" y2="${sy(y)}" stroke="${c('--line')}" opacity=".6"/><text x="${L-6}" y="${sy(y)+4}" text-anchor="end" font-size="11" fill="${c('--mute')}">${y}</text>`;
+  for(let x=0;x<=18;x+=nar?6:2)o+=`<text x="${sx(x)}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="${c('--mute')}">${x}</text>`;
+  o+=`<text x="${W-Rr}" y="${H-4}" text-anchor="end" font-size="12" fill="${c('--mute')}">b</text>`;
+  o+=`<rect x="${sx(0)}" y="${Tp}" width="${sx(1)-sx(0)}" height="${H-B-Tp}" fill="${c('--bad')}" opacity=".08"/><rect x="${sx(17)}" y="${Tp}" width="${sx(18)-sx(17)}" height="${H-B-Tp}" fill="${c('--bad')}" opacity=".08"/>`;
+  o+=`<line x1="${sx(b)}" x2="${sx(b)}" y1="${Tp}" y2="${H-B}" stroke="${c('--b')}" stroke-width="2" stroke-dasharray="4 4"/>`;
+  [[4,'--given','top 47','top'],[3,'--ink','b + 12','b + 12'],[2,'--mute','a + b','a + b'],[1,'--a','a','a']].forEach(([k,col,n,s])=>{
+    const rows=data.filter(r=>r[0]>=1&&r[0]<=17);
+    o+=`<polyline points="${rows.map(r=>sx(r[0])+','+sy(r[k])).join(' ')}" fill="none" stroke="${c(col)}" stroke-width="2.5"/>`;
+    rows.forEach(r=>{o+=`<circle cx="${sx(r[0])}" cy="${sy(r[k])}" r="${r[0]===b?6:2.5}" fill="${c(col)}"/>`;});
+    o+=`<text x="${sx(17)+8}" y="${sy(data[17][k])+4}" font-size="12" font-weight="600" fill="${c(col)}">${nar?s:n}</text>`;});
+  G.innerHTML=o;}
+
+/* ---------- shared state ---------- */
+function render(){
+  const b=st.b,a=aOf(b);
+  $('rb').value=b;$('bval').textContent=`b = ${b}`;
+  $('brow').innerHTML=`Bottom row: <b>${a}</b>, <b>${b}</b>, <b>${C}</b> · Middle row: <b>${a+b}</b>, <b>${b+C}</b> · Top: <b>47</b>`;
+  drawRods();drawScales();drawCups();drawTable();drawGraph();
+}
+function setB(b){st.b=b;render();}
+$('rb').addEventListener('input',e=>{stop();setB(+e.target.value);});
+$('hide').addEventListener('click',()=>{st.hidden=!st.hidden;drawScales();});
+$('lock').addEventListener('click',()=>{st.lock=!st.lock;if(!st.lock)st.aFree=aOf(st.b);drawCups();});
+$('ra').addEventListener('input',e=>{st.lock=false;st.aFree=+e.target.value;drawCups();});
+let timer=null,dir=1;
+function stop(){if(timer){clearInterval(timer);timer=null;$('play').textContent='Play';}}
+$('play').addEventListener('click',()=>{if(timer){stop();return;}$('play').textContent='Pause';
+  timer=setInterval(()=>{let b=st.b+dir;if(b>17){b=16;dir=-1}if(b<1){b=2;dir=1}setB(b);},800);});
+
+const views=['rods','scales','cups'];
+function show(v){if(!views.includes(v))v='rods';views.forEach(x=>{$('p-'+x).hidden=x!==v;$('tab-'+x).setAttribute('aria-selected',x===v);});
+  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render();}
+document.querySelectorAll('.tabs button').forEach(bt=>bt.addEventListener('click',()=>show(bt.dataset.v)));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const ro=new ResizeObserver(()=>{drawGraph();pairGraph(cupA(),st.b);});ro.observe($('g'));ro.observe($('pg'));
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
